@@ -1,0 +1,94 @@
+---
+import ThemeToggle from "./ThemeToggle.astro";
+import { languages, routes, useT, altLang, type Lang, type RouteKey } from "@/i18n/ui";
+
+interface Props { lang: Lang; current?: RouteKey | undefined; altHref: string }
+const { lang, current, altHref } = Astro.props;
+const t = useT(lang);
+const other = altLang(lang);
+const nav: RouteKey[] = ["home", "projects", "news", "about"];
+---
+<header class="sticky top-0 z-50 border-b border-line/70 bg-bg/80 backdrop-blur-xl backdrop-saturate-150" transition:name="site-header">
+  <div class="wrap flex h-17 items-center gap-4">
+    <a href={routes[lang].home} class="flex items-center gap-2.5 font-mono text-[1.05rem] font-bold" aria-label="romlab.dev">
+      <span class="brand-mark size-7 rounded-[8px]" aria-hidden="true"></span>
+      <span>rom<span class="text-accent">lab</span></span>
+    </a>
+
+    <nav class="ml-auto hidden items-center gap-1 md:flex" aria-label={t("nav.menu")}>
+      {nav.map((key) => (
+        <a
+          href={routes[lang][key]}
+          aria-current={current === key ? "page" : undefined}
+          class="rounded-full px-3.5 py-1.5 text-[0.95rem] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:text-fg"
+        >{t(`nav.${key}`)}</a>
+      ))}
+    </nav>
+
+    <div class="ml-auto flex items-center gap-2 md:ml-2">
+      <button
+        type="button" data-open-palette
+        class="flex h-[2.4rem] cursor-pointer items-center gap-2 rounded-full border border-line bg-surface pr-2 pl-3 text-sm text-muted transition-colors hover:border-fg hover:text-fg"
+      >
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="hidden lg:inline">{t("search.open")}</span>
+        <kbd class="hidden rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[0.7rem] sm:inline" data-kbd>Ctrl K</kbd>
+        <span class="sr-only lg:hidden">{t("search.open")}</span>
+      </button>
+      <div class="hidden sm:block"><ThemeToggle lang={lang} /></div>
+      <a
+        href={altHref} hreflang={other} lang={other} title={languages[other]}
+        class="grid h-[2.4rem] place-items-center rounded-full border border-line bg-surface px-3 font-mono text-xs font-semibold transition-colors hover:border-accent hover:text-accent"
+      >{other.toUpperCase()}</a>
+      <button
+        type="button" popovertarget="mobile-menu" aria-label={t("nav.menu")}
+        class="grid size-[2.4rem] cursor-pointer place-items-center rounded-full border border-line bg-surface md:hidden"
+      >
+        <svg class="size-[1.1rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobil menü: HTML popover -->
+  <div id="mobile-menu" popover class="mobile-menu m-0 rounded-2xl border border-line bg-surface p-2 text-fg shadow-2xl">
+    <nav class="grid" aria-label={t("nav.menu")}>
+      {nav.map((key) => (
+        <a
+          href={routes[lang][key]} aria-current={current === key ? "page" : undefined}
+          class="flex justify-between rounded-xl px-4 py-3.5 font-medium hover:bg-surface-2 aria-[current=page]:bg-surface-2"
+        >{t(`nav.${key}`)}<span class="text-muted" aria-hidden="true">→</span></a>
+      ))}
+    </nav>
+    <div class="mt-2 flex items-center justify-between border-t border-line px-2 pt-3 pb-1">
+      <span class="text-sm text-muted">{t("theme.label")}</span>
+      <ThemeToggle lang={lang} />
+    </div>
+  </div>
+</header>
+
+<style>
+  .brand-mark {
+    background:
+      radial-gradient(circle at 32% 32%, var(--c-accent-ink) 0 2px, transparent 2.6px),
+      radial-gradient(circle at 68% 68%, var(--c-accent-ink) 0 2px, transparent 2.6px),
+      linear-gradient(135deg, var(--c-accent), var(--c-accent-2));
+    box-shadow: inset 0 0 0 1px oklch(100% 0 0 / .15);
+  }
+  .mobile-menu {
+    inset: auto; top: 4.75rem; left: 1rem; right: 1rem; width: auto;
+    &::backdrop { background: oklch(0% 0 0 / .35); backdrop-filter: blur(3px); }
+  }
+</style>
+
+<script>
+  // Mac'te ⌘K göster
+  document.addEventListener("astro:page-load", () => {
+    if (/Mac|iPhone|iPad/.test(navigator.userAgent)) {
+      document.querySelectorAll("[data-kbd]").forEach((k) => (k.textContent = "⌘K"));
+    }
+    // Menüden bir sayfaya geçince popover'ı kapat
+    document.querySelectorAll<HTMLElement>("#mobile-menu a").forEach((a) =>
+      a.addEventListener("click", () => document.getElementById("mobile-menu")?.hidePopover()),
+    );
+  });
+</script>

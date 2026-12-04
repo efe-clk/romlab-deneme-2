@@ -1,0 +1,158 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Koyu tema: <html data-theme="dark"> (sistem seçiliyse script çözer) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Tasarım değişkenleri (Tailwind v4 @theme) ---------- */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", var(--font-sans);
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-line: var(--c-line);
+  --color-fg: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-ok: var(--c-ok);
+
+  --animate-rise: rise .8s cubic-bezier(.2, .7, .2, 1) both;
+  @keyframes rise { from { opacity: 0; translate: 0 16px; filter: blur(4px); } }
+}
+
+/* ---------- Renkler: tek yerde, iki tema ---------- */
+:root {
+  color-scheme: light;
+  --c-bg: oklch(98.4% 0.006 85);
+  --c-surface: oklch(100% 0 0);
+  --c-surface-2: oklch(95.8% 0.008 85);
+  --c-line: oklch(89.5% 0.01 85);
+  --c-fg: oklch(21% 0.02 265);
+  --c-muted: oklch(47% 0.018 265);
+  --c-accent: oklch(62% 0.19 45);
+  --c-accent-2: oklch(58% 0.22 18);
+  --c-accent-ink: oklch(99% 0 0);
+  --c-ok: oklch(55% 0.14 150);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-bg: oklch(14.5% 0.012 265);
+  --c-surface: oklch(18.5% 0.014 265);
+  --c-surface-2: oklch(22.5% 0.016 265);
+  --c-line: oklch(28.5% 0.018 265);
+  --c-fg: oklch(95.5% 0.006 265);
+  --c-muted: oklch(71% 0.014 265);
+  --c-accent: oklch(78% 0.16 65);
+  --c-accent-2: oklch(68% 0.2 25);
+  --c-accent-ink: oklch(19% 0.04 65);
+  --c-ok: oklch(78% 0.15 150);
+}
+
+/* ---------- Temel ---------- */
+@layer base {
+  html { scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    font-optical-sizing: auto;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3 { @apply font-display; letter-spacing: -0.025em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--c-accent); color: var(--c-accent-ink); }
+  :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; border-radius: 6px; }
+}
+
+/* ---------- Bileşen sınıfları ---------- */
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+
+  .kicker {
+    @apply inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-accent;
+    &::before { content: ""; @apply h-px w-5 bg-current; }
+  }
+
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-full px-5 py-3 text-[0.95rem] font-semibold
+      transition-[transform,background-color,border-color,box-shadow] duration-200 hover:-translate-y-px;
+  }
+  .btn-primary {
+    @apply bg-accent text-accent-ink;
+    box-shadow: 0 10px 30px -12px color-mix(in oklch, var(--c-accent) 75%, transparent);
+  }
+  .btn-ghost { @apply border border-line bg-surface hover:border-fg; }
+
+  /* Fareyi takip eden ışık: --mx/--my TypeScript ile ayarlanır */
+  .spot {
+    @apply relative isolate overflow-hidden rounded-2xl border border-line bg-surface transition-[border-color,translate,box-shadow] duration-300;
+    &::before {
+      content: ""; @apply pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-300;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%),
+        color-mix(in oklch, var(--c-accent) 16%, transparent), transparent 60%);
+    }
+    &:hover::before { @apply opacity-100; }
+  }
+  a.spot:hover {
+    @apply -translate-y-0.5;
+    border-color: color-mix(in oklch, var(--c-accent) 55%, var(--c-line));
+    box-shadow: 0 18px 40px -24px color-mix(in oklch, var(--c-fg) 40%, transparent);
+  }
+
+  .badge {
+    @apply rounded-full border border-line px-2 py-0.5 font-mono text-[0.66rem] font-semibold uppercase tracking-wider text-muted;
+  }
+  .badge-live { @apply text-ok; border-color: color-mix(in oklch, var(--c-ok) 40%, transparent); }
+
+  .gradient-text {
+    background: linear-gradient(100deg, var(--c-accent), var(--c-accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  /* Markdown içerikleri */
+  .prose-rom {
+    @apply max-w-[68ch] text-[1.06rem] leading-[1.75];
+    & > * + * { @apply mt-5; }
+    & h2 { @apply mt-12 text-2xl font-semibold; }
+    & h3 { @apply mt-8 text-xl font-semibold; }
+    & a { @apply text-accent underline underline-offset-4; }
+    & ul { @apply list-disc pl-5; }
+    & ol { @apply list-decimal pl-5; }
+    & li + li { @apply mt-1.5; }
+    & li::marker { color: var(--c-accent); }
+    & code { @apply rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[0.88em]; }
+    & pre { @apply overflow-x-auto rounded-xl border border-line p-4 text-sm; }
+    & pre code { @apply border-0 bg-transparent p-0; }
+    & blockquote { @apply border-l-[3px] border-accent pl-4 text-muted italic; }
+  }
+}
+
+/* ---------- Kaydırınca beliren bölümler (CSS scroll-driven) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+    @keyframes reveal { from { opacity: 0; translate: 0 28px; } }
+  }
+}
+
+/* ---------- Sayfa geçişleri (View Transitions) ---------- */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Arama penceresi (<dialog>) */
+dialog.palette {
+  &::backdrop { background: oklch(0% 0 0 / .45); backdrop-filter: blur(6px); }
+  &[open] { animation: pop .18s cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes pop { from { opacity: 0; scale: .97; translate: 0 -6px; } }

@@ -1,0 +1,22 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import PageHead from "./PageHead.astro";
+import { routes, useT, altLang, formatDate, type Lang } from "@/i18n/ui";
+import { translationHref } from "@/lib/news";
+interface Props { entry: CollectionEntry<"news">; lang: Lang }
+const { entry, lang } = Astro.props;
+const t = useT(lang);
+const { Content } = await render(entry);
+const altHref = await translationHref(entry, altLang(lang));
+---
+<Base lang={lang} title={entry.data.title} description={entry.data.summary} current="news" altHref={altHref} ogType="article">
+  <article>
+    <PageHead kicker={formatDate(entry.data.date, lang)} title={entry.data.title} lead={entry.data.summary} transitionName={`news-${entry.data.translationKey}`}>
+      <a slot="before" href={routes[lang].news} class="mb-6 flex w-fit items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent">← {t("news.back")}</a>
+    </PageHead>
+    <div class="wrap pt-4 pb-24">
+      <div class="prose-rom"><Content /></div>
+    </div>
+  </article>
+</Base>

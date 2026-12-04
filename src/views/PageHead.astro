@@ -1,0 +1,13 @@
+---
+interface Props { kicker: string; title: string; lead?: string; transitionName?: string }
+const { kicker, title, lead, transitionName } = Astro.props;
+---
+<section class="relative isolate overflow-clip">
+  <div class="absolute inset-0 -z-10 opacity-60 [background:radial-gradient(50%_80%_at_85%_0%,color-mix(in_oklch,var(--c-accent)_14%,transparent),transparent_70%)]"></div>
+  <div class="wrap pt-20 pb-8 sm:pt-28">
+    <slot name="before" />
+    <span class="kicker animate-rise">{kicker}</span>
+    <h1 class="mt-4 animate-rise text-[clamp(2.3rem,6vw,3.8rem)] leading-[1.05] font-semibold [animation-delay:60ms]" transition:name={transitionName ?? `page-${title}`}>{title}</h1>
+    {lead && <p class="mt-4 max-w-[60ch] animate-rise text-[clamp(1.05rem,2vw,1.25rem)] text-muted [animation-delay:120ms]">{lead}</p>}
+  </div>
+</section>

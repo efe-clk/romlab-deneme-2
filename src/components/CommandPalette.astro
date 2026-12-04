@@ -1,0 +1,163 @@
+---
+import { routes, useT, type Lang, type RouteKey } from "@/i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const pages = (["home", "projects", "news", "about"] as RouteKey[]).map((k) => ({ title: t(`nav.${k}`), url: routes[lang][k] }));
+---
+<command-palette data-pages={JSON.stringify(pages)} data-empty={t("search.empty")} data-label-pages={t("search.pages")} data-label-results={t("search.results")}>
+  <dialog class="palette m-auto mt-[12vh] w-[min(40rem,calc(100%-2rem))] overflow-hidden rounded-2xl border border-line bg-surface p-0 text-fg shadow-2xl" aria-label={t("search.open")}>
+    <div class="flex items-center gap-3 border-b border-line px-4">
+      <svg class="size-5 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input
+        type="search" autocomplete="off" spellcheck="false" placeholder={t("search.placeholder")}
+        role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list"
+        class="h-14 w-full bg-transparent [&::-webkit-search-cancel-button]:hidden text-[1.05rem] outline-none placeholder:text-muted"
+      />
+      <kbd class="rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[0.7rem] text-muted">Esc</kbd>
+    </div>
+    <ul id="palette-list" role="listbox" class="max-h-[min(26rem,60vh)] overflow-y-auto p-2"></ul>
+    <div class="flex items-center gap-2 border-t border-line px-4 py-2.5 font-mono text-[0.72rem] text-muted">
+      <kbd>↑↓</kbd><kbd>↵</kbd><kbd>esc</kbd><span class="ml-1">{t("search.hint")}</span>
+      <span class="ml-auto">Pagefind</span>
+    </div>
+  </dialog>
+</command-palette>
+
+<script>
+  import { navigate } from "astro:transitions/client";
+
+  type Item = { title: string; url: string; excerpt?: string; group: string };
+  type PagefindResult = { data: () => Promise<{ url: string; excerpt: string; meta: { title?: string } }> };
+  type Pagefind = { search: (q: string) => Promise<{ results: PagefindResult[] }>; init?: () => Promise<void> };
+
+  let pagefind: Pagefind | null = null;
+  async function loadPagefind(): Promise<Pagefind | null> {
+    if (pagefind) return pagefind;
+    try {
+      // Pagefind derleme sonrası üretilir (dist/pagefind). Geliştirme modunda yoktur.
+      const path = "/pagefind/pagefind.js";
+      pagefind = (await import(/* @vite-ignore */ path)) as Pagefind;
+      await pagefind.init?.();
+    } catch {
+      pagefind = null;
+    }
+    return pagefind;
+  }
+
+  const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+  class CommandPalette extends HTMLElement {
+    dialog!: HTMLDialogElement;
+    input!: HTMLInputElement;
+    list!: HTMLUListElement;
+    items: Item[] = [];
+    active = 0;
+    token = 0;
+
+    connectedCallback() {
+      this.dialog = this.querySelector("dialog")!;
+      this.input = this.querySelector("input")!;
+      this.list = this.querySelector("ul")!;
+      this.input.addEventListener("input", () => this.update());
+      this.input.addEventListener("keydown", (e) => this.onKey(e));
+      this.dialog.addEventListener("click", (e) => { if (e.target === this.dialog) this.dialog.close(); });
+      this.list.addEventListener("click", (e) => {
+        const li = (e.target as HTMLElement).closest<HTMLLIElement>("[data-index]");
+        if (li) this.go(Number(li.dataset.index));
+      });
+    }
+
+    open() {
+      if (this.dialog.open) return;
+      this.input.value = "";
+      this.dialog.showModal();
+      this.update();
+      void loadPagefind();
+    }
+
+    async update() {
+      const q = this.input.value.trim();
+      const pages: Item[] = (JSON.parse(this.dataset.pages!) as { title: string; url: string }[])
+        .filter((p) => p.title.toLocaleLowerCase().includes(q.toLocaleLowerCase()))
+        .map((p) => ({ ...p, group: this.dataset.labelPages! }));
+      this.items = pages;
+      this.active = 0;
+      this.render();
+      if (!q) return;
+
+      const token = ++this.token;
+      const pf = await loadPagefind();
+      if (!pf || token !== this.token) return;
+      const search = await pf.search(q);
+      const data = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
+      if (token !== this.token) return;
+      this.items = [
+        ...pages,
+        ...data.map((d) => ({
+          title: d.meta.title ?? d.url, url: d.url, excerpt: d.excerpt, group: this.dataset.labelResults!,
+        })),
+      ];
+      this.render();
+    }
+
+    render() {
+      if (!this.items.length) {
+        this.list.innerHTML = `<li class="px-3 py-8 text-center text-muted">${escape(this.dataset.empty!)}</li>`;
+        return;
+      }
+      let html = "";
+      let group = "";
+      this.items.forEach((it, i) => {
+        if (it.group !== group) {
+          group = it.group;
+          html += `<li role="presentation" class="px-3 pt-3 pb-1.5 font-mono text-[0.7rem] uppercase tracking-wider text-muted">${escape(group)}</li>`;
+        }
+        // Pagefind özetleri zaten <mark> içeren güvenli HTML'dir
+        const excerpt = it.excerpt ? `<span class="mt-0.5 block text-sm text-muted [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-accent">${it.excerpt}</span>` : "";
+        html += `<li role="option" id="opt-${i}" data-index="${i}" aria-selected="${i === this.active}"
+          class="cursor-pointer rounded-xl px-3 py-2.5 aria-selected:bg-surface-2">
+          <span class="flex items-center justify-between gap-3 font-medium">${escape(it.title)}<span class="text-muted" aria-hidden="true">↵</span></span>${excerpt}</li>`;
+      });
+      this.list.innerHTML = html;
+      this.input.setAttribute("aria-activedescendant", `opt-${this.active}`);
+    }
+
+    onKey(e: KeyboardEvent) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const n = this.items.length;
+        if (!n) return;
+        this.active = (this.active + (e.key === "ArrowDown" ? 1 : -1) + n) % n;
+        this.list.querySelectorAll("[role=option]").forEach((el, i) => el.setAttribute("aria-selected", String(i === this.active)));
+        this.list.querySelector(`#opt-${this.active}`)?.scrollIntoView({ block: "nearest" });
+        this.input.setAttribute("aria-activedescendant", `opt-${this.active}`);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        this.go(this.active);
+      }
+    }
+
+    go(i: number) {
+      const it = this.items[i];
+      if (!it) return;
+      this.dialog.close();
+      void navigate(it.url);
+    }
+  }
+  if (!customElements.get("command-palette")) customElements.define("command-palette", CommandPalette);
+
+  const palette = () => document.querySelector<CommandPalette>("command-palette");
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      palette()?.open();
+    } else if (e.key === "/" && !(e.target as HTMLElement).closest("input, textarea, [contenteditable]")) {
+      e.preventDefault();
+      palette()?.open();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest("[data-open-palette]")) palette()?.open();
+  });
+</script>

@@ -1,0 +1,18 @@
+---
+import { getEntry, render } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import PageHead from "./PageHead.astro";
+import { routes, useT, altLang, type Lang } from "@/i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const entry = await getEntry("pages", `${lang}/about`);
+if (!entry) throw new Error(`about page missing for ${lang}`);
+const { Content } = await render(entry);
+---
+<Base lang={lang} title={t("nav.about")} description={t("about.lead")} current="about" altHref={routes[altLang(lang)].about}>
+  <PageHead kicker={t("about.kicker")} title={t("about.title")} lead={t("about.lead")} />
+  <div class="wrap pt-2 pb-24">
+    <div class="prose-rom"><Content /></div>
+  </div>
+</Base>

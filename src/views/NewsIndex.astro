@@ -1,0 +1,21 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageHead from "./PageHead.astro";
+import NewsList from "@/components/NewsList.astro";
+import { routes, useT, altLang, type Lang } from "@/i18n/ui";
+import { getNews } from "@/lib/news";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const news = await getNews(lang);
+---
+<Base lang={lang} title={t("nav.news")} description={t("news.page.lead")} current="news" altHref={routes[altLang(lang)].news}>
+  <PageHead kicker={t("news.kicker")} title={t("news.page.title")} lead={t("news.page.lead")} />
+  <section class="wrap pt-6 pb-20">
+    <NewsList items={news} lang={lang} />
+    <a href={`/${lang}/rss.xml`} data-astro-prefetch="false" class="mt-8 inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-accent">
+      <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      {t("news.rss")}
+    </a>
+  </section>
+</Base>

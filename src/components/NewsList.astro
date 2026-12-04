@@ -1,0 +1,20 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { formatDate, type Lang } from "@/i18n/ui";
+import { newsHref } from "@/lib/news";
+interface Props { items: CollectionEntry<"news">[]; lang: Lang }
+const { items, lang } = Astro.props;
+---
+<div class="reveal">
+  {items.map((n) => (
+    <article class="grid gap-x-8 gap-y-1 border-t border-line py-6 last:border-b sm:grid-cols-[9rem_1fr]">
+      <time datetime={n.data.date.toISOString()} class="pt-1 font-mono text-sm text-muted">{formatDate(n.data.date, lang)}</time>
+      <div>
+        <h3 class="text-xl font-semibold">
+          <a href={newsHref(n)} class="transition-colors hover:text-accent" transition:name={`news-${n.data.translationKey}`}>{n.data.title}</a>
+        </h3>
+        <p class="mt-1 text-muted">{n.data.summary}</p>
+      </div>
+    </article>
+  ))}
+</div>

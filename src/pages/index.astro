@@ -1,0 +1,32 @@
+---
+// Kök adres: sunucu (Caddy) zaten dile göre yönlendirir.
+// Burası yedek: tarayıcı diline göre yönlendirir, JS yoksa iki bağlantı gösterir.
+import "@/styles/global.css";
+---
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Republic of Makers · romlab.dev</title>
+    <link rel="canonical" href="https://romlab.dev/" />
+    <link rel="alternate" hreflang="tr" href="https://romlab.dev/tr/" />
+    <link rel="alternate" hreflang="en" href="https://romlab.dev/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://romlab.dev/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      (() => {
+        const langs = navigator.languages || [navigator.language];
+        const en = langs.some((l) => l.toLowerCase().startsWith("en")) && !langs.some((l) => l.toLowerCase().startsWith("tr"));
+        location.replace(en ? "/en/" : "/tr/");
+      })();
+    </script>
+  </head>
+  <body class="grid min-h-dvh place-content-center gap-6 bg-bg p-8 text-center text-fg">
+    <h1 class="text-4xl font-semibold">Republic of Makers</h1>
+    <div class="flex justify-center gap-3">
+      <a class="btn btn-primary" href="/tr/" hreflang="tr">Türkçe</a>
+      <a class="btn btn-ghost" href="/en/" hreflang="en" lang="en">English</a>
+    </div>
+  </body>
+</html>

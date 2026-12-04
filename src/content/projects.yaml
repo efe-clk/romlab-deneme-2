@@ -1,0 +1,29 @@
+# Topluluk projeleri. Yeni proje = yeni bir blok.
+# status: live (yayında) | soon (yakında)
+
+- id: spc26
+  name: spc26
+  url: https://spc26.romlab.dev
+  status: live
+  tags: [web, karşılaştırma]
+  description:
+    tr: 2026 akıllı telefonlarını yan yana karşılaştıran site. Samsung, Pixel ve Nothing.
+    en: A side-by-side comparison of 2026 smartphones. Samsung, Pixel and Nothing.
+
+- id: forum
+  name: Forum
+  url: https://forum.romlab.dev
+  status: soon
+  tags: [topluluk]
+  description:
+    tr: Soru sormak, proje paylaşmak ve tartışmak için topluluk forumu.
+    en: A community forum to ask questions, share projects and discuss.
+
+- id: blog
+  name: Blog
+  url: https://blog.romlab.dev
+  status: soon
+  tags: [yazılar]
+  description:
+    tr: Uzun yazılar, rehberler ve proje günlükleri.
+    en: Long-form posts, guides and project logs.

@@ -1,0 +1,15 @@
+---
+import Base from "@/layouts/Base.astro";
+import { routes } from "@/i18n/ui";
+---
+<Base lang="tr" title="404" altHref={routes.en.home}>
+  <section class="wrap grid min-h-[60vh] place-content-center gap-5 py-24 text-center" data-pagefind-ignore>
+    <p class="gradient-text font-display text-[clamp(5rem,18vw,10rem)] leading-none font-semibold">404</p>
+    <h1 class="text-2xl font-semibold">Sayfa bulunamadı <span class="text-muted" lang="en">· Page not found</span></h1>
+    <p class="text-muted">Aradığın sayfa taşınmış ya da hiç var olmamış olabilir.</p>
+    <div class="mt-2 flex justify-center gap-3">
+      <a class="btn btn-primary" href={routes.tr.home}>Ana sayfa</a>
+      <a class="btn btn-ghost" href={routes.en.home} lang="en">Home</a>
+    </div>
+  </section>
+</Base>

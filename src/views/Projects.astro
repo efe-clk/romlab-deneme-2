@@ -1,0 +1,19 @@
+---
+import { getCollection } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import PageHead from "./PageHead.astro";
+import ProjectCard from "@/components/ProjectCard.astro";
+import { routes, useT, altLang, type Lang } from "@/i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const projects = (await getCollection("projects")).sort((a, b) => Number(b.data.status === "live") - Number(a.data.status === "live"));
+---
+<Base lang={lang} title={t("nav.projects")} description={t("projects.lead")} current="projects" altHref={routes[altLang(lang)].projects}>
+  <PageHead kicker={t("projects.kicker")} title={t("projects.title")} lead={t("projects.lead")} />
+  <section class="wrap pt-6 pb-20">
+    <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {projects.map((p) => <li><ProjectCard project={p} lang={lang} /></li>)}
+    </ul>
+  </section>
+</Base>

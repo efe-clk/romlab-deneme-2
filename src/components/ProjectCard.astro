@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { useT, type Lang } from "@/i18n/ui";
+interface Props { project: CollectionEntry<"projects">; lang: Lang }
+const { project, lang } = Astro.props;
+const p = project.data;
+const t = useT(lang);
+const live = p.status === "live";
+const Tag = live ? "a" : "div";
+const host = new URL(p.url).host;
+---
+<Tag
+  href={live ? p.url : undefined}
+  class="spot reveal flex h-full flex-col gap-2.5 p-6"
+>
+  <h3 class="flex flex-wrap items-center gap-2.5 text-xl font-semibold">
+    {p.name}
+    <span data-pagefind-ignore class:list={["badge", { "badge-live": live }]}>{live ? `● ${t("projects.live")}` : t("projects.soon")}</span>
+  </h3>
+  <p class="text-[0.97rem] text-muted">{p.description[lang]}</p>
+  <span data-pagefind-ignore class="mt-auto pt-3 font-mono text-xs text-muted">{host}{live && " ↗"}</span>
+</Tag>
